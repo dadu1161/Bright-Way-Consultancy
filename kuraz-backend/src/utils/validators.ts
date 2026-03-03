@@ -1,4 +1,5 @@
 import { body, validationResult } from 'express-validator';
+import { Request, Response, NextFunction } from 'express';
 
 export const validateService = [
     body('name').notEmpty().withMessage('Service name is required'),
@@ -21,7 +22,7 @@ export const validatePage = [
     body('content').notEmpty().withMessage('Page content is required'),
 ];
 
-export const validateRequest = (req, res, next) => {
+export const validateRequest = (req: Request, res: Response, next: NextFunction) => {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
         return res.status(400).json({ errors: errors.array() });

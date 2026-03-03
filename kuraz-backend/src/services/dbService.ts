@@ -10,10 +10,9 @@ const connectDB = async () => {
         if (!uri) {
             throw new Error('MONGO_URI is not defined in environment');
         }
-        await mongoose.connect(uri, {
-            useNewUrlParser: true,
-            useUnifiedTopology: true,
-        });
+        // Modern mongoose (v9+) no longer uses useNewUrlParser/useUnifiedTopology options.
+        // The defaults are already enabled, so we just pass the URI.
+        await mongoose.connect(uri);
         console.log('MongoDB connected successfully');
     } catch (error) {
         console.error('MongoDB connection failed:', error);
