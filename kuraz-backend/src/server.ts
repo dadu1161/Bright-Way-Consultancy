@@ -1,6 +1,6 @@
 import express from 'express';
 import dotenv from 'dotenv';
-import { connectToDB } from './config';
+import { connectToDB } from './config/index';
 import cookieParser from 'cookie-parser';
 import routes from './routes/index';
 import cors from 'cors';

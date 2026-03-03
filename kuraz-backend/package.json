@@ -2,10 +2,12 @@
   "name": "kuraz-backend",
   "version": "1.0.0",
   "description": "Backend for Kuraz Consultancy project",
-  "main": "src/server.ts",
+  "main": "dist/server.js",
   "scripts": {
     "start": "ts-node src/server.ts",
     "dev": "ts-node-dev src/server.ts",
+    "build": "tsc",
+    "prod": "node dist/server.js",
     "test": "jest"
   },
   "dependencies": {
