@@ -1,0 +1,54 @@
+#root {
+  min-width: 100%;
+  padding: 0%;
+  margin: 0;
+}
+
+*{
+  font-family: "poppins", sans-serif;
+  }
+  html,body{ 
+    scroll-behavior: smooth;  
+    font-family: "poppins", sans-serif;
+    font-size: 16px;
+    font-size: 1.0666666667rem;
+    overflow-x: hidden;
+  }
+  @media (max-width: 767px) {
+    .app {
+      font-size: 14px;
+    }
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: "poppins", sans-serif;
+    font-weight: 500;
+  }
+  h6{
+    font-family: "poppins", sans-serif;
+    font-weight: 600;
+  }
+  p,span{
+    font-size: 16px;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 300;
+  
+  }
+  #applayIframe{
+    min-height: 1800px;
+  }
+  #meetingIframe{
+    min-height: 1080px;
+  }
+  @media (max-width: 650px) {
+    #applayIframe{
+      min-height: 2300px;
+    }
+    #meetingIframe{
+      min-height: 1400px;
+    }
+  }
