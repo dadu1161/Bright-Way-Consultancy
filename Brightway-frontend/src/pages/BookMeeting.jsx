@@ -11,7 +11,7 @@ import {
 } from "@material-tailwind/react";
 import { PhoneIcon } from "@heroicons/react/24/solid";
 import { apiCall } from "../utils";
-import img1 from "../assets/homebg.jpg";
+import img1 from "../assets/bgall.jpg";
 import Seo from "../Seo";
 
 const BookConsulting = () => {

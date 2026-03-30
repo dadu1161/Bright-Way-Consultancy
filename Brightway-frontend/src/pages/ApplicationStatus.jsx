@@ -10,7 +10,6 @@ import {
 } from "@material-tailwind/react";
 import { BanknotesIcon } from "@heroicons/react/24/solid";
 import { apiCall } from "../utils";
-import img1 from "../assets/homebg.jpg";
 import Seo from "../Seo";
 
 export default function ApplicationStatus() {
@@ -59,15 +58,14 @@ export default function ApplicationStatus() {
         description="application status tracking page."
         type="website"
       />
-      <div className="bg-cover px-5 py-28" style={{ backgroundImage: `url(${img1})` }}>
+      <div className="px-5 py-28 bg-gray-50">
         {!isSuccess && (
           <Card className="mx-auto my-10 w-full max-w-[24rem]">
             <CardHeader
               color="blue"
               floated={false}
               shadow={false}
-              className="m-0 grid place-items-center rounded-b-none bg-cover px-4 py-8 text-center"
-              style={{ backgroundImage: `url(${img1})` }}
+              className="m-0 grid place-items-center rounded-b-none bg-blue-600 px-4 py-8 text-center"
             >
               <div className="rounded-full border border-white/10 bg-white/10 p-6 text-white">
                 <BanknotesIcon className="h-10 w-10" />
