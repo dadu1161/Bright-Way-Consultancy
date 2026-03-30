@@ -132,7 +132,7 @@ export default function TheHeader() {
 
           {/* Desktop Navigation Links */}
           <Popover.Group className="hidden lg:flex lg:gap-x-8 items-center overflow-x-auto nav-scrollbar pb-1">
-            <NavLink to={isLandingPage ? "/#home" : "/"} className={({ isActive }) => getNavLinkClass(isActive, "home")}>
+            <NavLink to="/#home" className={({ isActive }) => getNavLinkClass(isActive, "home")}>
               {({ isActive }) => (
                 <>
                   Home
@@ -141,7 +141,7 @@ export default function TheHeader() {
               )}
             </NavLink>
 
-            <NavLink to={isLandingPage ? "/#about" : "/about"} className={({ isActive }) => getNavLinkClass(isActive, "about")}>
+            <NavLink to="/#about" className={({ isActive }) => getNavLinkClass(isActive, "about")}>
               {({ isActive }) => (
                 <>
                   About
@@ -150,56 +150,7 @@ export default function TheHeader() {
               )}
             </NavLink>
 
-            {/* Destination Dropdown */}
-            <Popover className="relative">
-              {({ open }) => (
-                <>
-                  <Popover.Button
-                    className={`flex items-center gap-x-1 outline-none text-lg font-semibold transition-colors duration-300 ${open || location.pathname.includes('/destination')
-                      ? "text-[#F48E20]"
-                      : "text-gray-700 hover:text-[#F48E20]"
-                      }`}
-                  >
-                    Destination
-                    <HiChevronDown
-                      className={`h-5 w-5 flex-none transition-transform duration-200 ${open ? "rotate-180 text-[#F48E20]" : "text-gray-400"
-                        }`}
-                      aria-hidden="true"
-                    />
-                    {getActiveIndicator(location.pathname.includes('/destination'))}
-                  </Popover.Button>
 
-                  <Transition
-                    as={Fragment}
-                    enter="transition ease-out duration-200"
-                    enterFrom="opacity-0 translate-y-2"
-                    enterTo="opacity-100 translate-y-0"
-                    leave="transition ease-in duration-150"
-                    leaveFrom="opacity-100 translate-y-0"
-                    leaveTo="opacity-0 translate-y-2"
-                  >
-                    <Popover.Panel className="absolute -left-8 top-full z-10 mt-3 w-64 max-h-60 overflow-y-auto overflow-x-hidden nav-scrollbar rounded-2xl bg-white shadow-xl ring-1 ring-gray-900/5">
-                      <div className="p-2">
-                        {destinations?.length > 0 ? (
-                          destinations.map((destination) => (
-                            <Popover.Button
-                              key={destination.id}
-                              as={NavLink}
-                              to={`/destination/${destination.id}`}
-                              className="group block rounded-xl p-3 text-sm font-semibold leading-6 text-gray-900 hover:bg-orange-50 hover:text-[#F48E20] transition-colors"
-                            >
-                              {destination.title}
-                            </Popover.Button>
-                          ))
-                        ) : (
-                          <div className="p-3 text-sm text-gray-500">No destinations available.</div>
-                        )}
-                      </div>
-                    </Popover.Panel>
-                  </Transition>
-                </>
-              )}
-            </Popover>
 
             {/* Services Dropdown */}
             <Popover className="relative">
@@ -235,7 +186,7 @@ export default function TheHeader() {
                         <div className="p-2">
                           <Popover.Button
                             as={NavLink}
-                            to={isLandingPage ? "/#services" : "/services"}
+                            to="/#services"
                             className="group block rounded-xl p-3 text-sm font-semibold leading-6 text-gray-900 hover:bg-orange-50 hover:text-[#F48E20] transition-colors"
                           >
                             Our Services
@@ -264,7 +215,7 @@ export default function TheHeader() {
               )}
             </NavLink>
 
-            <NavLink to={isLandingPage ? "/#contact" : "/contact"} className={({ isActive }) => getNavLinkClass(isActive, "contact")}>
+            <NavLink to="/#contact" className={({ isActive }) => getNavLinkClass(isActive, "contact")}>
               {({ isActive }) => (
                 <>
                   Contact Us
@@ -321,40 +272,27 @@ export default function TheHeader() {
               <div className="-my-6 divide-y divide-gray-100">
                 <div className="space-y-2 py-6">
                   <NavLink
-                    to={isLandingPage ? "/#home" : "/"}
+                    to="/#home"
                     className={() => `block rounded-lg px-3 py-2.5 text-base font-semibold leading-7 transition-colors ${activeSection === 'home' && isLandingPage ? 'bg-orange-50 text-[#F48E20]' : 'text-gray-900 hover:bg-gray-50'}`}
                     onClick={() => setMobileMenuOpen(false)}
                   >
                     Home
                   </NavLink>
                   <NavLink
-                    to={isLandingPage ? "/#about" : "/about"}
+                    to="/#about"
                     className={() => `block rounded-lg px-3 py-2.5 text-base font-semibold leading-7 transition-colors ${activeSection === 'about' && isLandingPage ? 'bg-orange-50 text-[#F48E20]' : 'text-gray-900 hover:bg-gray-50'}`}
                     onClick={() => setMobileMenuOpen(false)}
                   >
                     About
                   </NavLink>
 
-                  {/* Mobile Destinations */}
-                  <div className="pt-2 pb-2">
-                    <p className="px-3 text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">Destinations</p>
-                    {destinations?.map((destination) => (
-                      <NavLink
-                        key={destination.id}
-                        to={`/destination/${destination.id}`}
-                        className="block rounded-lg pl-6 pr-3 py-2 text-sm font-medium text-gray-700 hover:bg-orange-50 hover:text-[#F48E20] transition-colors"
-                        onClick={() => setMobileMenuOpen(false)}
-                      >
-                        {destination.title}
-                      </NavLink>
-                    ))}
-                  </div>
+
 
                   {/* Mobile Services */}
                   <div className="pt-2 pb-2">
                     <p className="px-3 text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">Services & Programs</p>
                     <NavLink
-                      to={isLandingPage ? "/#services" : "/services"}
+                      to="/#services"
                       className="block rounded-lg pl-6 pr-3 py-2 text-sm font-medium text-gray-700 hover:bg-orange-50 hover:text-[#F48E20]"
                       onClick={() => setMobileMenuOpen(false)}
                     >
@@ -397,7 +335,7 @@ export default function TheHeader() {
                   </div>
 
                   <NavLink
-                    to={isLandingPage ? "/#contact" : "/contact"}
+                    to="/#contact"
                     className={() => `block rounded-lg px-3 py-2.5 text-base font-semibold leading-7 transition-colors ${activeSection === 'contact' && isLandingPage ? 'bg-orange-50 text-[#F48E20]' : 'text-gray-900 hover:bg-gray-50'}`}
                     onClick={() => setMobileMenuOpen(false)}
                   >

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { DocumentTextIcon, CheckCircleIcon, ArrowLeftIcon, CheckIcon } from "@heroicons/react/24/solid";
 import { apiCall } from "../utils";
-import logo from "../assets/logo4.png";
+import logo from "../assets/brightway_consultancy.svg";
 import Seo from "../Seo";
 
 const STEPS = ["Personal", "Education", "Preferences", "Review"];

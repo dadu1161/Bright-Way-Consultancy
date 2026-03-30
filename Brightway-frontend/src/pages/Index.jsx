@@ -7,12 +7,14 @@ import { apiCall } from "../utils"
 import { actions } from '../store'
 import { useDispatch } from "react-redux"
 
-// Scroll to top on every route change
+// Scroll to top on route change, but skip when navigating to a hash section
 function ScrollToTop() {
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }, [pathname])
+    if (!hash) {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+  }, [pathname, hash])
   return null
 }
 

@@ -6,7 +6,7 @@ import { IoLogoYoutube } from "@react-icons/all-files/io/IoLogoYoutube";
 import { HiOutlineMail } from "@react-icons/all-files/hi/HiOutlineMail";
 import { GoLocation } from "@react-icons/all-files/go/GoLocation";
 import { FiPhoneIncoming } from "@react-icons/all-files/fi/FiPhoneIncoming";
-import logo from "../assets/whitelogo.png";
+import logo from "../assets/brightway_consultancy.svg";
 import { Link } from "react-router-dom";
 import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
@@ -53,16 +53,16 @@ const TheFooter = () => {
                                 <Link to="/" className="text-gray-300 hover:text-[#FCB102] transition-colors duration-200">Home</Link>
                             </li>
                             <li>
-                                <Link to="/about" className="text-gray-300 hover:text-[#FCB102] transition-colors duration-200">About Us</Link>
+                                <Link to="/#about" className="text-gray-300 hover:text-[#FCB102] transition-colors duration-200">About Us</Link>
                             </li>
                             <li>
-                                <Link to="/services" className="text-gray-300 hover:text-[#FCB102] transition-colors duration-200">Services</Link>
+                                <Link to="/#services" className="text-gray-300 hover:text-[#FCB102] transition-colors duration-200">Services</Link>
                             </li>
                             <li>
                                 <Link to="/blog" className="text-gray-300 hover:text-[#FCB102] transition-colors duration-200">Blog</Link>
                             </li>
                             <li>
-                                <Link to="/contact" className="text-gray-300 hover:text-[#FCB102] transition-colors duration-200">Contact</Link>
+                                <Link to="/#contact" className="text-gray-300 hover:text-[#FCB102] transition-colors duration-200">Contact</Link>
                             </li>
                             <li>
                                 <Link to="/agreement" className="text-gray-300 hover:text-[#FCB102] transition-colors duration-200">Privacy Policy</Link>
@@ -141,10 +141,10 @@ const TheFooter = () => {
                         <AccordionDetails sx={{ paddingBottom: 3 }}>
                             <ul className="space-y-4">
                                 <li><Link to="/" className="text-gray-300 text-sm hover:text-white">Home</Link></li>
-                                <li><Link to="/about" className="text-gray-300 text-sm hover:text-white">About Us</Link></li>
-                                <li><Link to="/services" className="text-gray-300 text-sm hover:text-white">Services</Link></li>
+                                <li><Link to="/#about" className="text-gray-300 text-sm hover:text-white">About Us</Link></li>
+                                <li><Link to="/#services" className="text-gray-300 text-sm hover:text-white">Services</Link></li>
                                 <li><Link to="/blog" className="text-gray-300 text-sm hover:text-white">Blog</Link></li>
-                                <li><Link to="/contact" className="text-gray-300 text-sm hover:text-white">Contact</Link></li>
+                                <li><Link to="/#contact" className="text-gray-300 text-sm hover:text-white">Contact</Link></li>
                                 <li><Link to="/agreement" className="text-gray-300 text-sm hover:text-white">Privacy Policy</Link></li>
                             </ul>
                         </AccordionDetails>
