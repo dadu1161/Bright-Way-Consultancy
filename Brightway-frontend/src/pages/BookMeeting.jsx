@@ -11,7 +11,6 @@ import {
 } from "@material-tailwind/react";
 import { PhoneIcon } from "@heroicons/react/24/solid";
 import { apiCall } from "../utils";
-import img1 from "../assets/bgall.jpg";
 import Seo from "../Seo";
 
 const BookConsulting = () => {
@@ -66,20 +65,16 @@ const BookConsulting = () => {
     <>
       <Seo
         title="Book a Consultation"
-        description="Book a consultation with Kuraz Consultancy."
+        description="Book a free consultation with Brightway Consultancy."
         type="website"
       />
-      <div
-        className="min-h-screen flex items-center justify-center px-4 py-20 bg-cover"
-        style={{ backgroundImage: `url(${img1})` }}
-      >
-        <Card className="w-full max-w-[28rem] mx-auto">
+      <div className="min-h-screen flex items-center justify-center px-4 py-20 bg-gradient-to-br from-[#E4F1FA] via-white to-[#E4F1FA]">
+        <Card className="w-full max-w-[28rem] mx-auto shadow-xl border border-gray-100">
           <CardHeader
             color="blue"
             floated={false}
             shadow={false}
-            className="m-0 grid place-items-center rounded-b-none py-8 px-4 text-center bg-cover"
-            style={{ backgroundImage: `url(${img1})` }}
+            className="m-0 grid place-items-center rounded-b-none py-8 px-4 text-center bg-gradient-to-r from-[#2C3F63] to-[#1a2744]"
           >
             <div className="rounded-full border border-white/10 bg-white/10 p-5 text-white">
               <PhoneIcon className="h-8 w-8" />

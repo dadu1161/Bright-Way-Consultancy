@@ -13,8 +13,12 @@ const BookConsulting = lazy(() => import("../pages/BookMeeting"));
 const Blogs = lazy(() => import("../pages/BlogsPage"));
 const BlogDetail = lazy(() => import("../pages/BlogDetail"));
 const ServiceDetail = lazy(() => import("../pages/ServicesDetail"));
-const ApplicationStatus = lazy(() => import("../pages/ApplicationStatus"));
 const LandingPage = lazy(() => import("../pages/LandingPage"));
+
+// Auth Pages
+const LoginPage = lazy(() => import("../pages/LoginPage"));
+const RegisterPage = lazy(() => import("../pages/RegisterPage"));
+const DashboardPage = lazy(() => import("../pages/DashboardPage"));
 
 const withSuspense = (Component) => (
   <Suspense fallback={<Spinner />}>
@@ -39,11 +43,11 @@ const router = createBrowserRouter([
     ],
   },
   { path: "apply", element: withSuspense(ApplyPage), errorElement: <ErrorPage /> },
-  {
-    path: "applicationStatus",
-    element: withSuspense(ApplicationStatus),
-    errorElement: <ErrorPage />,
-  },
+  { path: "login", element: withSuspense(LoginPage), errorElement: <ErrorPage /> },
+  { path: "register", element: withSuspense(RegisterPage), errorElement: <ErrorPage /> },
+  { path: "dashboard", element: withSuspense(DashboardPage), errorElement: <ErrorPage /> },
+  { path: "applicationStatus", element: withSuspense(DashboardPage), errorElement: <ErrorPage /> },
 ]);
 
 export default router;
+

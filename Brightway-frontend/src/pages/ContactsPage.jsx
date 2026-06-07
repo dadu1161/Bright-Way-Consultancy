@@ -65,7 +65,12 @@ const ContactPage = ({ isSection = false }) => {
     else {
       try {
         setIsLoading(true)
-        const response = await apiCall.post(`/comments`, message)
+        const response = await apiCall.post(`/bookings`, {
+          fullName: message.fullName,
+          email: message.email,
+          phone: message.phoneNo,
+          message: message.message,
+        })
         if (response.status === 200 || response.status === 201) {
           setNotification({ isSuccess: true, title: "Success", message: "Your message was submitted successfully. Thank you for contacting us." })
           setMessage({ fullName: "", phoneNo: "", email: "", message: "" })

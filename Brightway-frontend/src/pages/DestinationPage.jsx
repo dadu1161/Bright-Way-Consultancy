@@ -2,7 +2,7 @@
 import Section from '../components/Section'
 import {useEffect,useState} from 'react'
 import { TiStarFullOutline } from '@react-icons/all-files/ti/TiStarFullOutline'
-import { apiCall } from '../utils'
+import { apiCall, mapDestination, FALLBACK_DESTINATIONS } from '../utils'
 import { useParams } from 'react-router-dom';
 import Spinner from '../components/Spinner';
 import Seo from '../Seo';
@@ -20,12 +20,16 @@ export default  function DestinationPage () {
                 setError("")
                 const res = await apiCall.get(`/destinations/${id}`);
                 if (res.status === 200) {
-                    setDestination(res.data)
-            }
+                    setDestination(mapDestination(res.data))
+                } else {
+                    setDestination(mapDestination(FALLBACK_DESTINATIONS.find((d) => d.id === id)))
+                }
             }
             catch (error) {
                 console.error("Failed to fetch destinations", error)
-                setError("Failed to fetch destination details. Please try again.")
+                const fallback = mapDestination(FALLBACK_DESTINATIONS.find((d) => d.id === id))
+                if (fallback) setDestination(fallback)
+                else setError("Failed to fetch destination details. Please try again.")
             }
             finally {
                 setLoading(false)

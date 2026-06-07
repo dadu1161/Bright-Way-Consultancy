@@ -10,6 +10,16 @@
   font-weight: 400;
   color-scheme: light;
 
+  /* Brightway design tokens */
+  --bw-navy: #2C3F63;
+  --bw-navy-dark: #1a2744;
+  --bw-orange: #F48E20;
+  --bw-orange-dark: #d97c1a;
+  --bw-sky: #E4F1FA;
+  --bw-surface: #F8FAFC;
+  --bw-radius: 1rem;
+  --bw-radius-lg: 1.5rem;
+
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -52,4 +62,54 @@ body {
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+/* ── Accessibility & touch targets ── */
+:focus-visible {
+  outline: 2px solid var(--bw-orange);
+  outline-offset: 2px;
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.skip-link {
+  position: absolute;
+  top: -100%;
+  left: 1rem;
+  z-index: 9999;
+  padding: 0.75rem 1.25rem;
+  background: var(--bw-navy);
+  color: white;
+  font-weight: 700;
+  font-size: 0.875rem;
+  border-radius: 0.5rem;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Prevent horizontal overflow on small screens */
+img,
+video,
+svg {
+  max-width: 100%;
+  height: auto;
 }

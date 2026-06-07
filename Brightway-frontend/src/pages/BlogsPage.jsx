@@ -1,56 +1,55 @@
 import { useEffect, useState } from "react";
 import BlogCard from "../components/BlogCard";
-import { apiCall } from "../utils";
+import { apiCall, mapBlogs } from "../utils";
 import Spinner from "../components/Spinner";
 import Seo from "../Seo";
 
 export default function Blogs() {
   const [blogs, setBlogs] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function fetchBlogs() {
       try {
         setLoading(true);
-        setError("");
-        const res = await apiCall.get(`/news`);
+        const res = await apiCall.get("/blogs");
         if (res.status === 200 || res.status === 201) {
-          setBlogs(res.data ?? []);
+          setBlogs(mapBlogs(res.data));
+        } else {
+          setBlogs(mapBlogs([]));
         }
-      } catch (err) {
-        console.error("Failed to fetch blogs", err);
-        setError("Failed to fetch blogs. Please try again.");
+      } catch {
+        setBlogs(mapBlogs([]));
       } finally {
         setLoading(false);
       }
     }
-
     fetchBlogs();
   }, []);
 
-  if (loading) {
-    return <Spinner />;
-  }
+  if (loading) return <Spinner />;
 
   return (
     <>
       <Seo
-        title="news"
-        description="BrightPath Consultancy is a leading education consulting firm that helps students from around the world achieve their academic goals. Since our founding in May 2018, we have been providing expert guidance and support to students remotely."
+        title="Blog & News | Brightway Consultancy"
+        description="Study abroad tips, scholarship guides, and admissions news from Brightway Consultancy."
         type="website"
       />
-      <div className="bg-light py-32">
-        <div className="px-6 lg:px-8">
-          {error && (
-            <div className="mb-8 rounded-xl border border-red-100 bg-red-50 p-4 text-sm text-red-700">
-              {error}
-            </div>
-          )}
-          {!error && blogs?.length > 0 && <BlogCard blogs={blogs} />}
-          {!error && blogs?.length === 0 && (
-            <div className="rounded-xl border border-gray-200 bg-white p-4 text-sm text-gray-600">
-              No blog posts found.
+      <div className="bg-[#F8FAFC] min-h-screen pt-28 pb-16">
+        <div className="max-w-5xl mx-auto px-6">
+          <div className="text-center mb-10">
+            <span className="inline-block bg-[#F48E20]/15 text-[#F48E20] text-xs font-bold uppercase tracking-widest px-4 py-1.5 rounded-full mb-4">
+              Insights
+            </span>
+            <h1 className="text-3xl sm:text-4xl font-extrabold text-[#2C3F63]">Blog & News</h1>
+            <p className="text-gray-500 mt-2 text-sm">Tips and updates for your study abroad journey</p>
+          </div>
+          {blogs.length > 0 ? (
+            <BlogCard blogs={blogs} />
+          ) : (
+            <div className="rounded-2xl border border-gray-100 bg-white p-12 text-center text-gray-500">
+              No posts yet. Check back soon.
             </div>
           )}
         </div>

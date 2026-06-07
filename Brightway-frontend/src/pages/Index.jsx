@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion"
 import TheHeader from "../components/TheHeader"
 import TheFooter from '../components/TheFooter'
 import { Outlet, useLocation } from "react-router-dom"
-import { apiCall } from "../utils"
+import { apiCall, FALLBACK_TESTIMONIALS } from "../utils"
 import { actions } from '../store'
 import { useDispatch } from "react-redux"
 
@@ -28,11 +28,14 @@ const Index = () => {
       try {
         dispatch(actions.loadingAction.setIsLoading(true))
         const res = await apiCall.get(`/testimonials`)
-        if (res.status === 200) {
+        if (res.status === 200 && res.data?.length) {
           dispatch(actions.testimonialAction.setTestimonials(res.data))
+        } else {
+          dispatch(actions.testimonialAction.setTestimonials(FALLBACK_TESTIMONIALS))
         }
       } catch (error) {
         console.error("Failed to fetch testimonials", error)
+        dispatch(actions.testimonialAction.setTestimonials(FALLBACK_TESTIMONIALS))
       } finally {
         dispatch(actions.loadingAction.setIsLoading(false))
       }
@@ -42,19 +45,24 @@ const Index = () => {
 
   return (
     <>
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
       <ScrollToTop />
       <TheHeader />
 
       <AnimatePresence mode="wait">
-        <motion.div
+        <motion.main
+          id="main-content"
           key={location.pathname}
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -20 }}
           transition={{ duration: 0.3, ease: 'easeInOut' }}
+          tabIndex={-1}
         >
           <Outlet />
-        </motion.div>
+        </motion.main>
       </AnimatePresence>
       <TheFooter />
     </>

@@ -7,6 +7,19 @@ import hero from "../assets/hero.svg";
 import Seo from "../Seo";
 import Section from "../components/Section";
 
+function DashboardCta() {
+  const isLoggedIn = !!localStorage.getItem("token");
+  return (
+    <Link
+      to={isLoggedIn ? "/dashboard" : "/login"}
+      state={isLoggedIn ? undefined : { from: "/dashboard", message: "Sign in to view your application progress." }}
+      className="min-h-[48px] flex items-center justify-center px-6 sm:px-8 py-3.5 text-[#2C3F63] font-bold border-2 border-[#2C3F63]/30 bg-white/40 backdrop-blur-sm rounded-2xl hover:bg-[#2C3F63] hover:text-white hover:border-[#2C3F63] transition-all duration-300 text-center text-sm sm:text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F48E20] focus-visible:ring-offset-2"
+    >
+      {isLoggedIn ? "My Dashboard" : "Sign In to Track Progress"}
+    </Link>
+  );
+}
+
 export default function Home({ isSection = false }) {
   return (
     <div id="home">
@@ -36,7 +49,7 @@ export default function Home({ isSection = false }) {
                   </div>
 
                   <div className="flex flex-col">
-                    <h1 className="text-5xl md:text-7xl font-black uppercase tracking-tight leading-[0.9]">
+                    <h1 className="text-4xl sm:text-5xl md:text-7xl font-black uppercase tracking-tight leading-[0.95]">
                       <span className="text-[#F48E20]">Your Trusted</span><br />
                       <span className="text-[#2C3F63]">Partner</span>
                     </h1>
@@ -57,7 +70,7 @@ export default function Home({ isSection = false }) {
                   <div className="flex flex-col sm:flex-row gap-4 mt-4">
                     <Link
                       to="/apply"
-                      className="group relative px-10 py-4 text-white font-extrabold bg-gradient-to-r from-[#F48E20] to-[#f5a142] rounded-2xl hover:scale-105 transition-all duration-300 shadow-2xl shadow-orange-400/40 text-center overflow-hidden"
+                      className="group relative min-h-[48px] flex items-center justify-center px-8 sm:px-10 py-3.5 text-white font-extrabold bg-gradient-to-r from-[#F48E20] to-[#f5a142] rounded-2xl transition-all duration-300 shadow-2xl shadow-orange-400/40 text-center overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F48E20] focus-visible:ring-offset-2"
                     >
                       <span className="relative z-10 flex items-center justify-center gap-2">
                         ✦ Apply Now
@@ -65,12 +78,7 @@ export default function Home({ isSection = false }) {
                       </span>
                       <div className="absolute inset-0 bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                     </Link>
-                    <Link
-                      to="/applicationStatus"
-                      className="px-8 py-4 text-[#2C3F63] font-bold border-2 border-[#2C3F63]/30 bg-white/40 backdrop-blur-sm uppercase rounded-2xl hover:bg-[#2C3F63] hover:text-white hover:border-[#2C3F63] hover:scale-105 transition-all duration-300 text-center"
-                    >
-                      Check Status
-                    </Link>
+                    <DashboardCta />
                   </div>
                 </div>
 

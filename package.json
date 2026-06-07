@@ -1,4 +1,11 @@
 {
+  "private": true,
+  "scripts": {
+    "dev": "npm run dev --prefix Brightway-frontend",
+    "dev:frontend": "npm run dev --prefix Brightway-frontend",
+    "dev:backend": "npm run dev --prefix Brightway-backend",
+    "build": "npm run build --prefix Brightway-frontend"
+  },
   "dependencies": {
     "cloudinary": "^2.9.0"
   }

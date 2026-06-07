@@ -2,6 +2,11 @@ import mongoose, { Schema, model, InferSchemaType } from 'mongoose';
 
 const applyingSchema = new Schema(
     {
+        userId: {
+            type: Schema.Types.ObjectId,
+            ref: 'User',
+            required: true,
+        },
         fullName: {
             type: String,
             required: true,
@@ -22,25 +27,34 @@ const applyingSchema = new Schema(
             type: Date,
         },
         highestEducationLevel: {
-            type: Selection,
+            type: String,
         },
         major: {
             type: String,
         },
         cgpa: {
-            type: Float32Array
+            type: Number,
         },
         passport: {
-            type: Image
+            type: String, // Path or URL to uploaded passport document
         },
         transcript: {
-            type: Image
+            type: String, // Path or URL to uploaded transcript document
         },
         countryOfStudy: {
-            type: Selection
+            type: String,
         },
         desiredLevelOfStudy: {
-            type: Selection
+            type: String,
+        },
+        status: {
+            type: String,
+            default: 'Pending',
+            enum: ['Pending', 'Under Review', 'Interview Scheduled', 'Approved', 'Rejected'],
+        },
+        statusDescription: {
+            type: String,
+            default: 'Your application has been received and is currently under review.',
         }
     },
     {
@@ -54,4 +68,5 @@ const Applying =
     mongoose.models.Applying || model<ApplyingType>('Applying', applyingSchema);
 
 export default Applying;
+
 

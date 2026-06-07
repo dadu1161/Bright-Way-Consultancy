@@ -7,7 +7,6 @@ import Testimonials from "../components/Testimonials"
 import WhyChooseUs from '../components/WhayChooseUs'
 import image1 from '../assets/collaboration.jpg'
 import image2 from '../assets/experience.png'
-import Background from '../assets/bgall.jpg'
 import { apiCall } from '../utils'
 import Seo from '../Seo'
 import Spinner from '../components/Spinner'
@@ -345,7 +344,7 @@ const AboutPage = ({ isSection = false }) => {
           </div>
 
           {/* ─── OUR TEAMS ────────────────────────────────── */}
-          <div className="min-w-screen bg-[#4BAA96] bg-repeat bg-cover" style={{ backgroundImage: `url(${Background})` }}>
+          <div className="min-w-screen bg-gradient-to-br from-[#2C3F63] to-[#1a2744]">
             <div className="w-11/12 mx-auto py-16">
               <Section>
                 <h2 className="text-center text-3xl md:text-4xl font-extrabold py-6 text-white tracking-tight">

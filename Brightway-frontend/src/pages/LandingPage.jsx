@@ -5,6 +5,7 @@ import HomePage from './HomePage';
 import AboutPage from './AboutAs';
 import ServicesPage from './ServicesPage';
 import ContactPage from './ContactsPage';
+import Testimonials from '../components/Testimonials';
 import Seo from '../Seo';
 
 /* ─── Count-up hook ─────────────────────────── */
@@ -109,12 +110,29 @@ const LandingPage = () => {
     const { hash } = useLocation();
 
     useEffect(() => {
-        if (hash) {
-            const el = document.getElementById(hash.substring(1));
-            if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth' }), 150);
-        } else {
+        if (!hash) {
             window.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
         }
+
+        // Retry until the section element is in the DOM (child sections may
+        // still be loading their API data when this fires).
+        const sectionId = hash.substring(1);
+        let attempts = 0;
+        const MAX = 12; // up to ~1.2 s of retrying
+
+        const tryScroll = () => {
+            const el = document.getElementById(sectionId);
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth' });
+            } else if (attempts < MAX) {
+                attempts += 1;
+                setTimeout(tryScroll, 100);
+            }
+        };
+
+        // Small initial delay to let React finish the first paint
+        setTimeout(tryScroll, 80);
     }, [hash]);
 
     return (
@@ -142,8 +160,21 @@ const LandingPage = () => {
             {/* SERVICES section */}
             <ServicesPage isSection />
 
+            {/* TESTIMONIALS */}
+            <section className="bg-[#E4F1FA] py-16 px-6">
+                <div className="max-w-6xl mx-auto text-center mb-10">
+                    <span className="inline-block bg-white/60 text-[#2C3F63] text-xs font-bold uppercase tracking-widest px-4 py-1.5 rounded-full mb-4">
+                        Student Stories
+                    </span>
+                    <h2 className="text-3xl md:text-4xl font-extrabold text-[#2C3F63]">What Our Students Say</h2>
+                </div>
+                <div className="max-w-6xl mx-auto">
+                    <Testimonials />
+                </div>
+            </section>
+
             {/* CONTACT section */}
-            <WaveDivider fromColor="#F8FAFC" toColor="#2C3F63" />
+            <WaveDivider fromColor="#E4F1FA" toColor="#2C3F63" />
             <ContactPage isSection />
         </>
     );
