@@ -1,347 +1,211 @@
-import { useState, useEffect, useCallback } from "react";
-import { Link, useNavigate, useLocation } from "react-router-dom";
-import { CheckCircleIcon, ArrowLeftIcon, CheckIcon } from "@heroicons/react/24/solid";
-import { apiCall } from "../utils";
-import logo from "../assets/brightway_consultancy.svg";
-import Seo from "../Seo";
-import DragDropFile from "../components/DragDropFile";
+import { useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { submitApplication } from "../api/applications";
+import { errorMessage } from "../api/client";
+import { useAuth } from "../auth/AuthContext";
+import { PROGRAMS_DATA } from "../data/programsData";
+import { Button, Card, Field, Input, LinkButton, Notice, PageHeader, Select } from "../ui";
+import { useTitle } from "../lib/useTitle";
 
-const DRAFT_KEY = "brightway_apply_draft";
+const DRAFT_KEY = "bw_apply_draft";
 const STEPS = ["Personal", "Education", "Preferences", "Review"];
-
 const COUNTRIES = ["USA", "Canada", "UK", "Australia", "Germany", "France", "Japan", "Europe (General)", "Other"];
-const PROGRAMS = ["Undergraduate", "Postgraduate / Master's", "Doctorate / PhD", "Diploma / Certificate", "Language Course"];
+const PROGRAM_LEVELS = ["Undergraduate", "Postgraduate / Master's", "Doctorate / PhD", "Diploma / Certificate", "Language Course"];
 const EDUCATION_LEVELS = ["High School", "Bachelor's Degree", "Master's Degree", "PhD", "Other"];
+const LEVEL_MAP = { "Bachelor's": "Undergraduate", "Master's": "Postgraduate / Master's", PhD: "Doctorate / PhD", Diploma: "Diploma / Certificate" };
 
-const emptyForm = {
+const EMPTY = {
   fullName: "", email: "", phone: "", dateOfBirth: "",
   highestEducation: "", fieldOfStudy: "", cgpa: "",
   desiredCountry: "", desiredProgram: "",
-  passportFile: null, transcriptFile: null,
 };
-
-const Field = ({ label, children, error }) => (
-  <div className="flex flex-col gap-1.5">
-    <label className="text-sm font-semibold text-[#2C3F63]">{label}</label>
-    {children}
-    {error && <span className="text-xs text-red-500" role="alert">{error}</span>}
-  </div>
-);
-
-const Input = ({ className = "", ...props }) => (
-  <input
-    {...props}
-    className={`w-full px-4 py-3 rounded-xl border border-gray-200 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#F48E20]/40 focus:border-[#F48E20] bg-white transition-all ${className}`}
-  />
-);
-
-const Select = ({ children, className = "", ...props }) => (
-  <select
-    {...props}
-    className={`w-full px-4 py-3 rounded-xl border border-gray-200 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#F48E20]/40 focus:border-[#F48E20] bg-white transition-all appearance-none ${className}`}
-  >
-    {children}
-  </select>
-);
 
 function loadDraft() {
   try {
-    const raw = localStorage.getItem(DRAFT_KEY);
-    if (!raw) return null;
-    const { form, step } = JSON.parse(raw);
-    return { form: { ...emptyForm, ...form, passportFile: null, transcriptFile: null }, step: step ?? 0 };
+    const raw = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
+    return raw ? { form: { ...EMPTY, ...raw.form }, step: raw.step || 0 } : null;
   } catch {
     return null;
   }
 }
 
-function saveDraft(form, step) {
-  const { passportFile, transcriptFile, ...text } = form;
-  localStorage.setItem(DRAFT_KEY, JSON.stringify({ form: text, step, savedAt: Date.now() }));
-}
+export default function ApplyPage() {
+  useTitle("New application");
+  const { email } = useAuth();
+  const [params] = useSearchParams();
+  const chosen = PROGRAMS_DATA.find((p) => p.id === params.get("program"));
 
-const ApplyPage = () => {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const prefill = location.state || {};
+  const [initial] = useState(() => {
+    const draft = loadDraft();
+    const form = { ...EMPTY, email, ...(draft?.form || {}) };
+    if (chosen) {
+      form.desiredCountry = COUNTRIES.includes(chosen.country) ? chosen.country : form.desiredCountry;
+      form.desiredProgram = LEVEL_MAP[chosen.level] || form.desiredProgram;
+    }
+    return { form, step: draft?.step || 0 };
+  });
+  const [form, setForm] = useState(initial.form);
+  const [step, setStep] = useState(initial.step);
+  const [errors, setErrors] = useState({});
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState(null);
 
   useEffect(() => {
-    if (!localStorage.getItem("token")) {
-      navigate("/login", {
-        state: { from: "/apply", message: "Sign in to start or continue your application." },
-      });
-    }
-  }, [navigate]);
+    if (!result) localStorage.setItem(DRAFT_KEY, JSON.stringify({ form, step }));
+  }, [form, step, result]);
 
-  const draft = loadDraft();
-  const [form, setForm] = useState(() => ({
-    ...emptyForm,
-    email: localStorage.getItem("userEmail") || "",
-    desiredCountry: prefill.desiredCountry || draft?.form?.desiredCountry || "",
-    desiredProgram: prefill.desiredProgram || draft?.form?.desiredProgram || "",
-    ...(draft?.form || {}),
-  }));
-  const [step, setStep] = useState(draft?.step ?? 0);
-  const [isLoading, setIsLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState("");
-  const [submitted, setSubmitted] = useState(false);
-  const [draftSaved, setDraftSaved] = useState(false);
-
-  const persistDraft = useCallback((nextForm, nextStep) => {
-    saveDraft(nextForm, nextStep);
-    setDraftSaved(true);
-    const t = setTimeout(() => setDraftSaved(false), 2000);
-    return () => clearTimeout(t);
-  }, []);
-
-  useEffect(() => {
-    persistDraft(form, step);
-  }, [form, step, persistDraft]);
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
-    setErrorMsg("");
-  };
-
-  const handleFileChange = (e) => {
-    const { name, files } = e.target;
-    const file = files?.[0];
-    if (!file) return;
-    if (file.size > 10 * 1024 * 1024) {
-      setErrorMsg("File must be under 10MB.");
-      return;
-    }
-    setForm((prev) => ({ ...prev, [name]: file }));
-    setErrorMsg("");
-  };
+  const change = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
 
   const validate = () => {
+    const next = {};
     if (step === 0) {
-      if (!form.fullName?.trim()) return "Full name is required.";
-      if (!form.email?.trim()) return "Email is required.";
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) return "Enter a valid email address.";
-      if (!form.phone?.trim()) return "Phone number is required.";
-      if (!form.dateOfBirth) return "Date of birth is required.";
+      if (!form.fullName.trim()) next.fullName = "Enter your full name.";
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) next.email = "Enter a valid email address.";
+      if (form.phone.replace(/\D/g, "").length < 7) next.phone = "Enter a phone number.";
+      if (!form.dateOfBirth) next.dateOfBirth = "Enter your date of birth.";
     }
     if (step === 1) {
-      if (!form.highestEducation) return "Select your education level.";
-      if (!form.fieldOfStudy?.trim()) return "Field of study is required.";
-      if (!form.cgpa?.trim()) return "CGPA / grade is required.";
-      if (!form.passportFile) return "Please upload your passport or national ID.";
-      if (!form.transcriptFile) return "Please upload your academic transcript.";
+      if (!form.highestEducation) next.highestEducation = "Select your education level.";
+      if (!form.fieldOfStudy.trim()) next.fieldOfStudy = "Enter your field of study.";
+      if (form.cgpa && Number.isNaN(Number(form.cgpa))) next.cgpa = "Enter a number, for example 3.4.";
     }
     if (step === 2) {
-      if (!form.desiredCountry) return "Select a destination country.";
-      if (!form.desiredProgram) return "Select a program level.";
+      if (!form.desiredCountry) next.desiredCountry = "Select a destination.";
+      if (!form.desiredProgram) next.desiredProgram = "Select a program level.";
     }
-    return null;
+    setErrors(next);
+    return Object.keys(next).length === 0;
   };
 
-  const handleNext = () => {
-    const err = validate();
-    if (err) { setErrorMsg(err); return; }
-    setErrorMsg("");
-    setStep((s) => s + 1);
-  };
+  const next = () => { if (validate()) setStep((s) => s + 1); };
+  const back = () => { setErrors({}); setStep((s) => s - 1); };
 
-  const handleBack = () => { setStep((s) => s - 1); setErrorMsg(""); };
-
-  const handleSubmit = async () => {
-    setIsLoading(true);
-    setErrorMsg("");
+  const submit = async () => {
+    setBusy(true);
+    setError("");
     try {
-      const formData = new FormData();
-      Object.keys(form).forEach((k) => {
-        if (form[k] != null) formData.append(k, form[k]);
-      });
-      const res = await apiCall.post("/applications", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
-      if (res.status === 200 || res.status === 201) {
-        localStorage.removeItem(DRAFT_KEY);
-        setSubmitted(true);
-      } else {
-        setErrorMsg("Something went wrong. Please try again.");
-      }
+      const data = await submitApplication(form);
+      localStorage.removeItem(DRAFT_KEY);
+      setResult(data);
     } catch (err) {
-      setErrorMsg(err.response?.data?.message || "Failed to submit. Check your connection and try again.");
+      setError(errorMessage(err, "Could not submit your application."));
     } finally {
-      setIsLoading(false);
+      setBusy(false);
     }
   };
 
-  if (submitted) {
+  if (result) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-[#E4F1FA] to-white flex items-center justify-center px-4">
-        <div className="bg-white rounded-3xl shadow-2xl p-10 sm:p-12 max-w-md w-full text-center">
-          <div className="w-24 h-24 bg-green-50 rounded-full flex items-center justify-center mx-auto mb-6">
-            <CheckCircleIcon className="w-12 h-12 text-green-500" />
-          </div>
-          <h2 className="text-3xl font-extrabold text-[#2C3F63] mb-3">Application Submitted!</h2>
-          <p className="text-gray-500 mb-8 leading-relaxed">
-            Your application is now in your dashboard. Sign in anytime to track progress — no tracking code needed.
-          </p>
-          <div className="flex flex-col gap-3">
-            <Link to="/dashboard" className="w-full py-3.5 rounded-xl bg-[#2C3F63] text-white font-bold text-sm hover:bg-[#1a2744] transition-colors">
-              View My Dashboard
-            </Link>
-            <button type="button" onClick={() => navigate("/")} className="w-full py-3 rounded-xl border border-gray-200 text-gray-600 font-bold text-sm hover:bg-gray-50 transition-colors">
-              Back to Home
-            </button>
-          </div>
-        </div>
+      <div className="max-w-xl">
+        <PageHeader title="Application submitted" />
+        <Card className="space-y-4">
+          <p>Your application is saved{result.applicationCode ? <> with reference <strong>{result.applicationCode}</strong></> : null}. You can follow its status from your portal.</p>
+          <LinkButton to="/dashboard" variant="dark">Go to my applications</LinkButton>
+        </Card>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#E4F1FA] via-white to-[#E4F1FA]">
-      <a href="#main-content" className="skip-link">Skip to application form</a>
-      <Seo title="Apply Now | Brightway Consultancy" description="Apply for university admission with Brightway Consultancy." type="website" />
+    <div className="max-w-2xl">
+      <PageHeader title="New application">
+        {chosen ? <>You are applying for <strong>{chosen.name}</strong> at {chosen.university}.</> : "Tell us about yourself and what you want to study."}
+      </PageHeader>
 
-      <div className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-100 px-4 sm:px-6 py-3 flex items-center justify-between">
-        <Link to="/">
-          <img src={logo} alt="Brightway Consultancy" className="h-10 w-auto" />
-        </Link>
-        <div className="flex items-center gap-3">
-          {draftSaved && (
-            <span className="text-xs font-semibold text-green-600 hidden sm:inline">Draft saved</span>
-          )}
-          <button type="button" onClick={() => navigate(-1)} className="flex items-center gap-2 text-sm font-semibold text-gray-500 hover:text-[#2C3F63] transition-colors">
-            <ArrowLeftIcon className="w-4 h-4" /> Back
-          </button>
-        </div>
-      </div>
+      <ol className="mb-6 flex gap-2" aria-label="Progress">
+        {STEPS.map((label, i) => (
+          <li key={label} className="flex-1" aria-current={i === step ? "step" : undefined}>
+            <span className={`block h-1.5 rounded ${i <= step ? "bg-amber" : "bg-line"}`} />
+            <span className={`mt-1.5 block text-xs font-semibold ${i === step ? "text-ink" : "text-muted"}`}>{i + 1}. {label}</span>
+          </li>
+        ))}
+      </ol>
 
-      <main id="main-content" className="pt-20 sm:pt-24 pb-16 px-4 sm:px-6 max-w-2xl mx-auto" tabIndex={-1}>
-        <div className="text-center mb-10">
-          <span className="inline-block bg-[#F48E20]/15 text-[#F48E20] text-xs font-bold uppercase tracking-widest px-4 py-1.5 rounded-full mb-4">
-            Start Your Journey
-          </span>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-[#2C3F63]">University Application</h1>
-          <p className="mt-3 text-gray-500 text-sm max-w-sm mx-auto">
-            Progress is saved automatically. You can leave and return anytime.
-          </p>
-        </div>
+      <Card>
+        <div className="flex flex-col gap-5">
+          {error && <Notice tone="error">{error}</Notice>}
 
-        <div className="flex items-center justify-between mb-10 relative" aria-label="Application steps">
-          <div className="absolute left-0 top-4 w-full h-1 bg-gray-100 rounded-full" />
-          <div className="absolute left-0 top-4 h-1 bg-[#F48E20] rounded-full transition-all duration-500" style={{ width: `${(step / 3) * 100}%` }} />
-          {STEPS.map((label, i) => (
-            <div key={label} className="relative z-10 flex flex-col items-center gap-2">
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition-all shadow-sm
-                ${i < step ? "bg-[#F48E20] text-white" : i === step ? "bg-[#2C3F63] text-white ring-4 ring-[#2C3F63]/20" : "bg-white border-2 border-gray-200 text-gray-400"}`}>
-                {i < step ? <CheckIcon className="w-4 h-4" /> : i + 1}
-              </div>
-              <span className={`text-xs font-semibold ${i <= step ? "text-[#2C3F63]" : "text-gray-400"}`}>{label}</span>
-            </div>
-          ))}
-        </div>
-
-        <div className="bg-white rounded-3xl shadow-xl border border-gray-100 p-6 sm:p-8">
           {step === 0 && (
-            <div className="flex flex-col gap-5">
-              <h2 className="text-xl font-bold text-[#2C3F63]">Personal Information</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <Field label="Full Name *"><Input name="fullName" placeholder="e.g. John Doe" value={form.fullName} onChange={handleChange} autoComplete="name" /></Field>
-                <Field label="Email Address *"><Input name="email" type="email" placeholder="john@example.com" value={form.email} onChange={handleChange} autoComplete="email" /></Field>
-                <Field label="Phone Number *"><Input name="phone" type="tel" placeholder="+251 9..." value={form.phone} onChange={handleChange} autoComplete="tel" /></Field>
-                <Field label="Date of Birth *"><Input name="dateOfBirth" type="date" value={form.dateOfBirth} onChange={handleChange} /></Field>
+            <>
+              <Field label="Full name" htmlFor="fullName" error={errors.fullName}>
+                <Input id="fullName" name="fullName" autoComplete="name" value={form.fullName} onChange={change} />
+              </Field>
+              <div className="grid gap-5 md:grid-cols-2">
+                <Field label="Email" htmlFor="email" error={errors.email}>
+                  <Input id="email" name="email" type="email" value={form.email} onChange={change} />
+                </Field>
+                <Field label="Phone" htmlFor="phone" error={errors.phone}>
+                  <Input id="phone" name="phone" type="tel" value={form.phone} onChange={change} />
+                </Field>
               </div>
-            </div>
+              <Field label="Date of birth" htmlFor="dateOfBirth" error={errors.dateOfBirth}>
+                <Input id="dateOfBirth" name="dateOfBirth" type="date" value={form.dateOfBirth} onChange={change} />
+              </Field>
+            </>
           )}
 
           {step === 1 && (
-            <div className="flex flex-col gap-5">
-              <h2 className="text-xl font-bold text-[#2C3F63]">Educational Background</h2>
-              <Field label="Highest Education Level *">
-                <Select name="highestEducation" value={form.highestEducation} onChange={handleChange}>
-                  <option value="">Select level</option>
-                  {EDUCATION_LEVELS.map((e) => <option key={e} value={e}>{e}</option>)}
+            <>
+              <Field label="Highest education" htmlFor="highestEducation" error={errors.highestEducation}>
+                <Select id="highestEducation" name="highestEducation" value={form.highestEducation} onChange={change}>
+                  <option value="">Select…</option>
+                  {EDUCATION_LEVELS.map((l) => <option key={l}>{l}</option>)}
                 </Select>
               </Field>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <Field label="Field of Study / Major *"><Input name="fieldOfStudy" placeholder="e.g. Computer Science" value={form.fieldOfStudy} onChange={handleChange} /></Field>
-                <Field label="CGPA / Grade *"><Input name="cgpa" placeholder="e.g. 3.8" value={form.cgpa} onChange={handleChange} /></Field>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <DragDropFile label="Passport / National ID" name="passportFile" accept=".pdf,.jpg,.jpeg,.png" file={form.passportFile} onChange={handleFileChange} required />
-                <DragDropFile label="Academic Transcript" name="transcriptFile" accept=".pdf,.jpg,.jpeg,.png" file={form.transcriptFile} onChange={handleFileChange} required />
-              </div>
-            </div>
+              <Field label="Field of study" htmlFor="fieldOfStudy" error={errors.fieldOfStudy}>
+                <Input id="fieldOfStudy" name="fieldOfStudy" value={form.fieldOfStudy} onChange={change} />
+              </Field>
+              <Field label="CGPA or grade" htmlFor="cgpa" hint="Optional. A number, for example 3.4." error={errors.cgpa}>
+                <Input id="cgpa" name="cgpa" inputMode="decimal" value={form.cgpa} onChange={change} />
+              </Field>
+              <Notice title="Documents">
+                Uploading passports and transcripts is not available yet, because the platform has no private file storage.
+                Your counselor will tell you how to send documents when this is ready.
+              </Notice>
+            </>
           )}
 
           {step === 2 && (
-            <div className="flex flex-col gap-5">
-              <h2 className="text-xl font-bold text-[#2C3F63]">Application Preferences</h2>
-              <Field label="Desired Country of Study *">
-                <Select name="desiredCountry" value={form.desiredCountry} onChange={handleChange}>
-                  <option value="">Select country</option>
-                  {COUNTRIES.map((c) => <option key={c} value={c}>{c}</option>)}
+            <>
+              <Field label="Destination" htmlFor="desiredCountry" error={errors.desiredCountry}>
+                <Select id="desiredCountry" name="desiredCountry" value={form.desiredCountry} onChange={change}>
+                  <option value="">Select…</option>
+                  {COUNTRIES.map((c) => <option key={c}>{c}</option>)}
                 </Select>
               </Field>
-              <Field label="Desired Program Level *">
-                <Select name="desiredProgram" value={form.desiredProgram} onChange={handleChange}>
-                  <option value="">Select program</option>
-                  {PROGRAMS.map((p) => <option key={p} value={p}>{p}</option>)}
+              <Field label="Level of study" htmlFor="desiredProgram" error={errors.desiredProgram}>
+                <Select id="desiredProgram" name="desiredProgram" value={form.desiredProgram} onChange={change}>
+                  <option value="">Select…</option>
+                  {PROGRAM_LEVELS.map((l) => <option key={l}>{l}</option>)}
                 </Select>
               </Field>
-            </div>
+              <p className="text-sm text-muted">Not sure yet? <Link to="/programs" className="font-semibold text-ink underline underline-offset-4">Browse programs</Link>. Your draft is saved on this device.</p>
+            </>
           )}
 
           {step === 3 && (
-            <div className="flex flex-col gap-4">
-              <h2 className="text-xl font-bold text-[#2C3F63]">Review Your Application</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {[
-                  { title: "Personal Info", rows: [["Name", form.fullName], ["Email", form.email], ["Phone", form.phone], ["DOB", form.dateOfBirth]] },
-                  { title: "Education", rows: [["Level", form.highestEducation], ["Field", form.fieldOfStudy], ["CGPA", form.cgpa], ["Passport", form.passportFile?.name], ["Transcript", form.transcriptFile?.name]] },
-                  { title: "Preferences", rows: [["Country", form.desiredCountry], ["Program", form.desiredProgram]] },
-                ].map(({ title, rows }) => (
-                  <div key={title} className="bg-[#F8FAFC] rounded-2xl p-5 border border-gray-100">
-                    <p className="text-xs font-bold uppercase tracking-wider text-[#F48E20] mb-3">{title}</p>
-                    {rows.map(([k, v]) => v && (
-                      <div key={k} className="flex gap-2 text-sm mb-1">
-                        <span className="text-gray-400 min-w-[70px] shrink-0">{k}:</span>
-                        <span className="font-medium text-[#2C3F63] truncate">{v}</span>
-                      </div>
-                    ))}
-                  </div>
-                ))}
-              </div>
-            </div>
+            <dl className="grid gap-x-6 gap-y-4 text-sm md:grid-cols-2">
+              {[
+                ["Full name", form.fullName], ["Email", form.email], ["Phone", form.phone], ["Date of birth", form.dateOfBirth],
+                ["Highest education", form.highestEducation], ["Field of study", form.fieldOfStudy], ["CGPA or grade", form.cgpa || "Not given"],
+                ["Destination", form.desiredCountry], ["Level of study", form.desiredProgram],
+              ].map(([k, v]) => (
+                <div key={k}><dt className="text-muted">{k}</dt><dd className="font-medium">{v}</dd></div>
+              ))}
+            </dl>
           )}
 
-          {errorMsg && (
-            <div className="mt-6 p-4 bg-red-50 border border-red-100 rounded-xl text-sm text-red-600 font-medium text-center" role="alert">
-              {errorMsg}
-            </div>
-          )}
-
-          <div className="flex items-center justify-between mt-8 pt-6 border-t border-gray-100">
-            <button type="button" onClick={handleBack} disabled={step === 0 || isLoading} className="flex items-center gap-2 px-6 py-3 rounded-xl border border-gray-200 text-gray-600 font-semibold text-sm hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all">
-              <ArrowLeftIcon className="w-4 h-4" /> Back
-            </button>
-            {step < 3 ? (
-              <button type="button" onClick={handleNext} className="px-8 py-3 rounded-xl bg-[#2C3F63] text-white font-bold text-sm hover:bg-[#1a2744] transition-all shadow-md">
-                Next Step →
-              </button>
+          <div className="flex justify-between gap-3 pt-2">
+            <Button variant="ghost" onClick={back} disabled={step === 0 || busy}>Back</Button>
+            {step < STEPS.length - 1 ? (
+              <Button onClick={next}>Continue</Button>
             ) : (
-              <button type="button" onClick={handleSubmit} disabled={isLoading} className="px-8 py-3 rounded-xl bg-[#F48E20] text-white font-bold text-sm hover:bg-[#d97c1a] transition-all shadow-lg disabled:opacity-60 flex items-center gap-2">
-                {isLoading ? (
-                  <>
-                    <div className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
-                    Submitting…
-                  </>
-                ) : "Submit Application ✓"}
-              </button>
+              <Button onClick={submit} disabled={busy}>{busy ? "Submitting…" : "Submit application"}</Button>
             )}
           </div>
         </div>
-      </main>
+      </Card>
     </div>
   );
-};
-
-export default ApplyPage;
+}

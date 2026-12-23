@@ -1,3 +1,4 @@
+import { logError } from '../utils/logger';
 import { Request, Response } from 'express';
 import Destination from '../models/destination.model';
 
@@ -8,7 +9,8 @@ class DestinationsController {
             const destinations = await Destination.find();
             res.status(200).json(destinations);
         } catch (error) {
-            res.status(500).json({ message: 'Error fetching destinations', error });
+            logError('Error fetching destinations', error);
+            res.status(500).json({ message: 'Error fetching destinations' });
         }
     }
 
@@ -22,7 +24,8 @@ class DestinationsController {
             }
             res.status(200).json(destination);
         } catch (error) {
-            res.status(500).json({ message: 'Error fetching destination', error });
+            logError('Error fetching destination', error);
+            res.status(500).json({ message: 'Error fetching destination' });
         }
     }
 
@@ -33,7 +36,8 @@ class DestinationsController {
             const savedDestination = await newDestination.save();
             res.status(201).json(savedDestination);
         } catch (error) {
-            res.status(400).json({ message: 'Error creating destination', error });
+            logError('Error creating destination', error);
+            res.status(400).json({ message: 'Error creating destination' });
         }
     }
 
@@ -47,7 +51,8 @@ class DestinationsController {
             }
             res.status(200).json(updatedDestination);
         } catch (error) {
-            res.status(400).json({ message: 'Error updating destination', error });
+            logError('Error updating destination', error);
+            res.status(400).json({ message: 'Error updating destination' });
         }
     }
 
@@ -61,7 +66,8 @@ class DestinationsController {
             }
             res.status(204).send();
         } catch (error) {
-            res.status(500).json({ message: 'Error deleting destination', error });
+            logError('Error deleting destination', error);
+            res.status(500).json({ message: 'Error deleting destination' });
         }
     }
 }

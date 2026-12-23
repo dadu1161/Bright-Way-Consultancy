@@ -1,147 +1,113 @@
-import WhyChooseUs from "../components/WhayChooseUs";
-import Testimonials from "../components/Testimonials";
-import Packages from "../components/Packages";
-import HomeTeams from "../components/HomeTeam";
 import { Link } from "react-router-dom";
-import hero from "../assets/hero.svg";
-import Seo from "../Seo";
-import Section from "../components/Section";
+import { LinkButton } from "../ui";
+import { useTitle } from "../lib/useTitle";
 
-function DashboardCta() {
-  const isLoggedIn = !!localStorage.getItem("token");
+const STEPS = [
+  { n: "01", title: "Create an account", text: "Register once. Your applications stay in one place." },
+  { n: "02", title: "Apply to a program", text: "Choose from the catalog and fill in the application form." },
+  { n: "03", title: "Track every change", text: "See the status of your application as our team updates it." },
+];
+
+const DESTINATIONS = ["USA", "Canada", "UK", "Germany", "Australia"];
+
+const SERVICES = [
+  { title: "Program and university selection", text: "Shortlist options that fit your grades, budget and goals." },
+  { title: "Application preparation", text: "Forms, documents and statements checked before sending." },
+  { title: "Scholarship guidance", text: "Information about funding and help applying." },
+  { title: "Visa and travel guidance", text: "Checklists and advice. Final rules always come from the embassy." },
+];
+
+export default function HomePage() {
+  useTitle("");
   return (
-    <Link
-      to={isLoggedIn ? "/dashboard" : "/login"}
-      state={isLoggedIn ? undefined : { from: "/dashboard", message: "Sign in to view your application progress." }}
-      className="min-h-[48px] flex items-center justify-center px-6 sm:px-8 py-3.5 text-[#2C3F63] font-bold border-2 border-[#2C3F63]/30 bg-white/40 backdrop-blur-sm rounded-2xl hover:bg-[#2C3F63] hover:text-white hover:border-[#2C3F63] transition-all duration-300 text-center text-sm sm:text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F48E20] focus-visible:ring-offset-2"
-    >
-      {isLoggedIn ? "My Dashboard" : "Sign In to Track Progress"}
-    </Link>
-  );
-}
-
-export default function Home({ isSection = false }) {
-  return (
-    <div id="home">
-      {!isSection && (
-        <Seo
-          title="Brightway Consultancy"
-          description="Welcome to Brightway Consultancy, your trusted partner in higher education."
-          type="website"
-        />
-      )}
-
-      <div>
-        <main>
-          {/* ── Hero Section ── */}
-          <Section>
-            <div className="relative bg-[#E4F1FA] pt-24 md:pt-28 overflow-hidden">
-              {/* Decorative background blur shapes */}
-              <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-orange-200/30 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none" />
-              <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-blue-200/40 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2 pointer-events-none" />
-
-              <div className="relative w-full flex flex-col xl:flex-row xl:items-center px-4 md:px-8 xl:px-12 py-8 xl:py-12 gap-6 xl:gap-0">
-                {/* Left copy */}
-                <div className="flex flex-col gap-5 xl:flex-[.45] z-10">
-                  <div className="inline-flex items-center gap-2 bg-white/40 backdrop-blur-md px-4 py-2 rounded-full border border-white/60 w-fit mb-2">
-                    <span className="w-2 h-2 rounded-full bg-[#F48E20] animate-pulse" />
-                    <span className="text-xs font-bold uppercase tracking-wider text-[#2C3F63]">Empowering Futures</span>
-                  </div>
-
-                  <div className="flex flex-col">
-                    <h1 className="text-4xl sm:text-5xl md:text-7xl font-black uppercase tracking-tight leading-[0.95]">
-                      <span className="text-[#F48E20]">Your Trusted</span><br />
-                      <span className="text-[#2C3F63]">Partner</span>
-                    </h1>
-                  </div>
-
-                  <p className="text-xl md:text-2xl font-medium text-[#F48E20] leading-snug">
-                    Study abroad &amp; enhance your career prospects.
-                  </p>
-
-                  <div className="bg-white/30 backdrop-blur-md border border-white/60 p-6 rounded-3xl shadow-xl max-w-xl">
-                    <p className="text-[#2C3F63] text-lg leading-relaxed">
-                      <span className="font-bold text-[#F48E20]">Brightway</span> is your dedicated education partner, offering personalized
-                      guidance and unwavering support for studying abroad. Unlock new
-                      opportunities and confidently shape your future with us.
-                    </p>
-                  </div>
-
-                  <div className="flex flex-col sm:flex-row gap-4 mt-4">
-                    <Link
-                      to="/apply"
-                      className="group relative min-h-[48px] flex items-center justify-center px-8 sm:px-10 py-3.5 text-white font-extrabold bg-gradient-to-r from-[#F48E20] to-[#f5a142] rounded-2xl transition-all duration-300 shadow-2xl shadow-orange-400/40 text-center overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F48E20] focus-visible:ring-offset-2"
-                    >
-                      <span className="relative z-10 flex items-center justify-center gap-2">
-                        ✦ Apply Now
-                        <span className="text-xl">→</span>
-                      </span>
-                      <div className="absolute inset-0 bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                    </Link>
-                    <DashboardCta />
-                  </div>
-                </div>
-
-                {/* Right image — takes up more of the viewport */}
-                <div className="w-full xl:flex-[.55] flex items-end justify-center z-10 overflow-hidden">
-                  <img
-                    src={hero}
-                    alt="Students studying abroad"
-                    className="w-full h-auto xl:max-h-[85vh] object-contain transition-transform duration-700 hover:scale-[1.03]"
-                  />
-                </div>
-              </div>
+    <>
+      <section className="mx-auto max-w-6xl px-5 pb-20 pt-12 md:px-8 md:pt-16">
+        <p className="font-display text-sm font-semibold uppercase tracking-[0.14em] text-amber-dark">Study abroad consultancy</p>
+        <h1 className="mt-4 max-w-4xl text-6xl font-bold leading-[0.98] tracking-[-0.045em] md:text-8xl">
+          Get in. <span className="text-muted">Not lost.</span>
+        </h1>
+        <div className="mt-8 flex flex-wrap items-end justify-between gap-10">
+          <div className="max-w-xl">
+            <p className="text-xl leading-relaxed text-muted">
+              Pick a program, apply online and see where your application stands. Our team handles the applications for you.
+            </p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <LinkButton to="/register" className="px-6 py-3.5">Start your application</LinkButton>
+              <LinkButton to="/request-call" variant="outline" className="px-6 py-3.5">Request a call</LinkButton>
             </div>
-          </Section>
+          </div>
+          <div className="w-full max-w-md rounded-2xl bg-ink p-6 text-paper">
+            <div className="flex justify-between font-display text-xs font-semibold uppercase tracking-widest text-[#9AA6BF]">
+              <span>Sample status</span>
+              <span className="text-amber">Illustration</span>
+            </div>
+            <p className="mt-4 font-display text-2xl font-semibold tracking-tight">MSc Data Science, Germany</p>
+            <p className="text-sm text-[#9AA6BF]">Ref BW-DEMO-0001</p>
+            <div className="mb-3 mt-5 flex gap-1.5" aria-hidden="true">
+              <span className="h-1.5 flex-1 rounded bg-amber" />
+              <span className="h-1.5 flex-1 rounded bg-amber" />
+              <span className="h-1.5 flex-1 rounded bg-ink-line" />
+              <span className="h-1.5 flex-1 rounded bg-ink-line" />
+            </div>
+            <p className="font-semibold">Under review by counselor</p>
+          </div>
+        </div>
+      </section>
 
-          {/* ── Packages ── */}
-          <Section>
-            <Packages />
-          </Section>
-        </main>
-
-        {/* Conditionally Render Lower Sections */}
-        {!isSection && (
-          <>
-            {/* ── Why Choose Us ── */}
-            <Section>
-              <div className="py-14 bg-[#E4F1FA] text-center">
-                <span className="inline-block bg-white/60 text-[#2C3F63] text-xs font-bold uppercase tracking-widest px-4 py-1.5 rounded-full mb-4 border border-[#2C3F63]/10">
-                  Our Core Values
-                </span>
-                <h2 className="text-3xl md:text-4xl font-extrabold text-[#2C3F63] tracking-tight">
-                  Why Choose Us?
-                </h2>
-                <p className="text-gray-500 mt-2 text-sm mb-2">
-                  The values that set us apart
-                </p>
-                <div className="mt-3 mb-6 mx-auto w-14 h-1 rounded-full bg-[#F48E20]" />
-                <WhyChooseUs />
+      <section id="how" className="bg-ink text-paper">
+        <div className="mx-auto max-w-6xl px-5 py-16 md:px-8 md:py-20">
+          <h2 className="text-4xl font-bold tracking-tight md:text-5xl">How it works</h2>
+          <div className="mt-10 grid gap-8 md:grid-cols-3 md:gap-0">
+            {STEPS.map((s, i) => (
+              <div key={s.n} className={`${i > 0 ? "md:border-l md:border-ink-line md:pl-7" : ""} ${i < 2 ? "md:pr-7" : ""}`}>
+                <p className="font-display text-sm font-semibold tracking-widest text-amber">{s.n}</p>
+                <h3 className="mb-2 mt-2.5 text-2xl font-semibold">{s.title}</h3>
+                <p className="leading-relaxed text-[#C3CAD9]">{s.text}</p>
               </div>
-            </Section>
+            ))}
+          </div>
+        </div>
+      </section>
 
-            {/* ── Team ── */}
-            <Section>
-              <HomeTeams />
-            </Section>
+      <section id="destinations" className="mx-auto max-w-6xl px-5 py-16 md:px-8 md:py-20">
+        <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+          <h2 className="text-4xl font-bold tracking-tight md:text-5xl">Destinations</h2>
+          <Link to="/programs" className="font-semibold text-amber-dark underline underline-offset-4">Browse all programs →</Link>
+        </div>
+        <ul className="border-b border-line">
+          {DESTINATIONS.map((d) => (
+            <li key={d} className="border-t border-line">
+              <Link to={`/programs?country=${encodeURIComponent(d)}`} className="flex min-h-[44px] items-center justify-between px-1 py-5 hover:bg-sand">
+                <span className="font-display text-3xl font-semibold tracking-tight md:text-4xl">{d}</span>
+                <span className="text-muted">View programs →</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-            {/* ── Testimonials ── */}
-            <Section>
-              <div className="bg-[#E4F1FA] pb-20">
-                <div className="w-11/12 mx-auto">
-                  <div className="text-center py-10 md:py-16">
-                    <h2 className="text-3xl font-bold text-[#2C3F63] sm:text-4xl xl:text-5xl">
-                      Our Testimonials
-                    </h2>
-                    <p className="text-gray-500 mt-2 text-sm">What our students say</p>
-                  </div>
-                  <Testimonials />
-                </div>
+      <section id="services" className="bg-sand">
+        <div className="mx-auto max-w-6xl px-5 py-16 md:px-8 md:py-20">
+          <h2 className="text-4xl font-bold tracking-tight md:text-5xl">What we help with</h2>
+          <div className="mt-8 grid gap-x-12 gap-y-8 md:grid-cols-2">
+            {SERVICES.map((s) => (
+              <div key={s.title}>
+                <h3 className="mb-1.5 text-[22px] font-semibold">{s.title}</h3>
+                <p className="leading-relaxed text-muted">{s.text}</p>
               </div>
-            </Section>
-          </>
-        )}
-      </div>
-    </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-ink text-paper">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-8 px-5 py-16 md:px-8 md:py-20">
+          <h2 className="max-w-xl text-4xl font-bold leading-tight tracking-[-0.03em] md:text-5xl">
+            Not sure where to start? <span className="text-[#9AA6BF]">Talk to a counselor.</span>
+          </h2>
+          <LinkButton to="/request-call" className="px-7 py-4">Request a call</LinkButton>
+        </div>
+      </section>
+    </>
   );
 }

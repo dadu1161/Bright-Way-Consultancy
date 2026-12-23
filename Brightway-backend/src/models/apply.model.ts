@@ -41,6 +41,9 @@ const applyingSchema = new Schema(
         transcript: {
             type: String, // Path or URL to uploaded transcript document
         },
+        programId: { type: String, trim: true, maxlength: 60 },
+        programName: { type: String, trim: true, maxlength: 200 },
+        universityName: { type: String, trim: true, maxlength: 200 },
         countryOfStudy: {
             type: String,
         },

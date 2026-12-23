@@ -1,3 +1,4 @@
+import { logError } from '../utils/logger';
 import { Request, Response } from 'express';
 import Service from '../models/service.model';
 
@@ -6,7 +7,8 @@ export const getAllServices = async (req: Request, res: Response) => {
         const services = await Service.find();
         res.status(200).json(services);
     } catch (error) {
-        res.status(500).json({ message: 'Error fetching services', error });
+        logError('Error fetching services', error);
+        res.status(500).json({ message: 'Error fetching services' });
     }
 };
 
@@ -19,7 +21,8 @@ export const getServiceById = async (req: Request, res: Response) => {
         }
         res.status(200).json(service);
     } catch (error) {
-        res.status(500).json({ message: 'Error fetching service', error });
+        logError('Error fetching service', error);
+        res.status(500).json({ message: 'Error fetching service' });
     }
 };
 
@@ -29,7 +32,8 @@ export const createService = async (req: Request, res: Response) => {
         const savedService = await newService.save();
         res.status(201).json(savedService);
     } catch (error) {
-        res.status(400).json({ message: 'Error creating service', error });
+        logError('Error creating service', error);
+        res.status(400).json({ message: 'Error creating service' });
     }
 };
 
@@ -42,7 +46,8 @@ export const updateService = async (req: Request, res: Response) => {
         }
         res.status(200).json(updatedService);
     } catch (error) {
-        res.status(400).json({ message: 'Error updating service', error });
+        logError('Error updating service', error);
+        res.status(400).json({ message: 'Error updating service' });
     }
 };
 
@@ -55,6 +60,7 @@ export const deleteService = async (req: Request, res: Response) => {
         }
         res.status(200).json({ message: 'Service deleted successfully' });
     } catch (error) {
-        res.status(500).json({ message: 'Error deleting service', error });
+        logError('Error deleting service', error);
+        res.status(500).json({ message: 'Error deleting service' });
     }
 };

@@ -1,3 +1,4 @@
+import { logError } from '../utils/logger';
 import { Request, Response } from 'express';
 import Blog from '../models/blog.model';
 
@@ -6,7 +7,8 @@ export const getAllBlogs = async (req: Request, res: Response) => {
         const blogs = await Blog.find();
         res.status(200).json(blogs);
     } catch (error) {
-        res.status(500).json({ message: 'Error fetching blogs', error });
+        logError('Error fetching blogs', error);
+        res.status(500).json({ message: 'Error fetching blogs' });
     }
 };
 
@@ -19,7 +21,8 @@ export const getBlogById = async (req: Request, res: Response) => {
         }
         res.status(200).json(blog);
     } catch (error) {
-        res.status(500).json({ message: 'Error fetching blog', error });
+        logError('Error fetching blog', error);
+        res.status(500).json({ message: 'Error fetching blog' });
     }
 };
 
@@ -29,7 +32,8 @@ export const createBlog = async (req: Request, res: Response) => {
         const savedBlog = await newBlog.save();
         res.status(201).json(savedBlog);
     } catch (error) {
-        res.status(400).json({ message: 'Error creating blog', error });
+        logError('Error creating blog', error);
+        res.status(400).json({ message: 'Error creating blog' });
     }
 };
 
@@ -42,7 +46,8 @@ export const updateBlog = async (req: Request, res: Response) => {
         }
         res.status(200).json(updatedBlog);
     } catch (error) {
-        res.status(400).json({ message: 'Error updating blog', error });
+        logError('Error updating blog', error);
+        res.status(400).json({ message: 'Error updating blog' });
     }
 };
 
@@ -55,6 +60,7 @@ export const deleteBlog = async (req: Request, res: Response) => {
         }
         res.status(200).json({ message: 'Blog deleted successfully' });
     } catch (error) {
-        res.status(500).json({ message: 'Error deleting blog', error });
+        logError('Error deleting blog', error);
+        res.status(500).json({ message: 'Error deleting blog' });
     }
 };

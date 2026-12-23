@@ -1,20 +1,23 @@
 /** @type {import('tailwindcss').Config} */
-import withMT from "@material-tailwind/react/utils/withMT";
- 
-export default withMT({
-  content: ["./index.html", "./src/**/*.{vue,js,ts,jsx,tsx}"],
+export default {
+  content: ["./index.html", "./src/**/*.{js,jsx}"],
   theme: {
     extend: {
       colors: {
-        'primary-orange': '#FF5722',
-        'primary': '#2C3F63',
-        'secondary': '#FCB102',
-        'light': '#F2F7FE',
-        'gray': '#E4F1FA',
-        'dark-gray': '#CFE4F9',
-        'primary-green':'#FFEB3B'
-      }
+        paper: "#FBF8F2",
+        sand: "#F3EBDA",
+        line: "#E4DCCB",
+        ink: "#14213D",
+        "ink-2": "#1B2B4D",
+        "ink-line": "#2A3A5E",
+        muted: "#6B7185",
+        amber: { DEFAULT: "#E39B1B", dark: "#A8700A" },
+      },
+      fontFamily: {
+        display: ["'Space Grotesk'", "system-ui", "sans-serif"],
+        sans: ["Inter", "system-ui", "sans-serif"],
+      },
     },
   },
   plugins: [],
-});
+};

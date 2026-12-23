@@ -1,3 +1,4 @@
+import { logError } from '../utils/logger';
 import { Request, Response } from 'express';
 import Applying from '../models/apply.model';
 import { AuthRequest } from '../middlewares/authMiddleware';
@@ -18,6 +19,9 @@ export const createApplication = async (req: Request, res: Response) => {
       cgpa,
       desiredCountry,
       desiredProgram,
+      programId,
+      programName,
+      universityName,
     } = req.body;
 
     if (!fullName || !email || !phone) {
@@ -25,12 +29,6 @@ export const createApplication = async (req: Request, res: Response) => {
         .status(400)
         .json({ message: 'Full name, email and phone are required' });
     }
-
-    const files = req.files as { [fieldname: string]: Express.Multer.File[] } | undefined;
-    const passportFile = files?.['passportFile']?.[0];
-    const transcriptFile = files?.['transcriptFile']?.[0];
-    const passportPath = passportFile?.path || passportFile?.originalname || '';
-    const transcriptPath = transcriptFile?.path || transcriptFile?.originalname || '';
 
     const application = await Applying.create({
       userId,
@@ -41,8 +39,9 @@ export const createApplication = async (req: Request, res: Response) => {
       highestEducationLevel: highestEducation,
       major: fieldOfStudy,
       cgpa: cgpa ? Number(cgpa) : undefined,
-      passport: passportPath || 'mock_passport_path.pdf',
-      transcript: transcriptPath || 'mock_transcript_path.pdf',
+      programId,
+      programName,
+      universityName,
       countryOfStudy: desiredCountry,
       desiredLevelOfStudy: desiredProgram,
     });
@@ -57,9 +56,10 @@ export const createApplication = async (req: Request, res: Response) => {
     });
   } catch (error) {
     console.error('Error submitting application:', error);
+    logError('Error submitting application', error);
     return res
       .status(500)
-      .json({ message: 'Error submitting application', error });
+      .json({ message: 'Error submitting application' });
   }
 };
 
@@ -73,8 +73,9 @@ export const getUserApplications = async (req: Request, res: Response) => {
     return res.status(200).json(applications);
   } catch (error) {
     console.error('Error retrieving applications:', error);
+    logError('Error retrieving applications', error);
     return res
       .status(500)
-      .json({ message: 'Error retrieving applications', error });
+      .json({ message: 'Error retrieving applications' });
   }
 };

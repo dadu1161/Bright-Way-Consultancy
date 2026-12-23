@@ -1,3 +1,4 @@
+import { logError } from '../utils/logger';
 import { Request, Response } from 'express';
 import Booking from '../models/booking.model';
 
@@ -21,9 +22,10 @@ export const createBooking = async (req: Request, res: Response) => {
       bookingId: booking._id,
     });
   } catch (error) {
+    logError('Error creating booking', error);
     return res
       .status(500)
-      .json({ message: 'Error creating booking', error });
+      .json({ message: 'Error creating booking' });
   }
 };
 

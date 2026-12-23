@@ -8,4 +8,7 @@ dist
 .env.*
 */.env
 */.env.*
+# Commit templates only. Real env files stay ignored.
+!.env.example
+!**/.env.example
 

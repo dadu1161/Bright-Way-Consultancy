@@ -1,29 +1,19 @@
 import mongoose from 'mongoose';
 import { v2 as cloudinary } from 'cloudinary';
+import { AppConfig } from './env';
 
+/** Call once at startup, after the config has been validated. Nothing runs at import time. */
+export function configureCloudinary(config: AppConfig): void {
+  if (!config.cloudinary) return; // not configured, nothing uses it yet
+  cloudinary.config({
+    cloud_name: config.cloudinary.cloudName,
+    api_key: config.cloudinary.apiKey,
+    api_secret: config.cloudinary.apiSecret,
+  });
+}
 
-cloudinary.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-  api_key: process.env.CLOUDINARY_API_KEY,
-  api_secret: process.env.CLOUDINARY_API_SECRET,
-});
-
-export const connectToDB = async () => {
-
-  try {
-    const res = await mongoose.connect(process.env.MONGO_URI!);
-    if (res) {
-      console.log('Connected to MongoDB...');
-    }
-  } catch (error) {
-    console.log(error);
-  }
-
-  // const MONGO_URI = process.env.MONGO_URI;
-  // if (!MONGO_URI) {
-  //   throw new Error('MongoDB connection string is not defined. Set MONGO_URI in your .env');
-  // };
-  // console.log('Connected to MongoDB...');
-
-
-};
+/** Throws on failure so the process can exit instead of serving requests with no database. */
+export async function connectToDB(mongoUri: string): Promise<void> {
+  await mongoose.connect(mongoUri);
+  console.log('Connected to MongoDB...');
+}

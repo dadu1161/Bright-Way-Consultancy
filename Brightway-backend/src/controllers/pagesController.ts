@@ -1,3 +1,4 @@
+import { logError } from '../utils/logger';
 import { Request, Response } from 'express';
 import Page from '../models/page.model';
 
@@ -7,7 +8,8 @@ class PagesController {
             const pages = await Page.find();
             res.status(200).json(pages);
         } catch (error) {
-            res.status(500).json({ message: 'Error retrieving pages', error });
+            logError('Error retrieving pages', error);
+            res.status(500).json({ message: 'Error retrieving pages' });
         }
     }
 
@@ -20,7 +22,8 @@ class PagesController {
             }
             res.status(200).json(page);
         } catch (error) {
-            res.status(500).json({ message: 'Error retrieving page', error });
+            logError('Error retrieving page', error);
+            res.status(500).json({ message: 'Error retrieving page' });
         }
     }
 
@@ -30,7 +33,8 @@ class PagesController {
             const savedPage = await newPage.save();
             res.status(201).json(savedPage);
         } catch (error) {
-            res.status(400).json({ message: 'Error creating page', error });
+            logError('Error creating page', error);
+            res.status(400).json({ message: 'Error creating page' });
         }
     }
 
@@ -43,7 +47,8 @@ class PagesController {
             }
             res.status(200).json(updatedPage);
         } catch (error) {
-            res.status(400).json({ message: 'Error updating page', error });
+            logError('Error updating page', error);
+            res.status(400).json({ message: 'Error updating page' });
         }
     }
 
@@ -56,7 +61,8 @@ class PagesController {
             }
             res.status(204).send();
         } catch (error) {
-            res.status(500).json({ message: 'Error deleting page', error });
+            logError('Error deleting page', error);
+            res.status(500).json({ message: 'Error deleting page' });
         }
     }
 }
