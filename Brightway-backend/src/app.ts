@@ -6,8 +6,6 @@ import AuthRoute from './routes/auth';
 import errorHandler, { notFoundHandler } from './middlewares/errorHandler';
 import dotenv from "dotenv";
 
-dotenv.config();
-
 export interface AppOptions {
   corsOrigins: string[];
 }
